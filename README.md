@@ -1,49 +1,70 @@
-# PenSync: Turn Your Android Tablet into a Pro Windows Drawing Tablet
+# PenSync — Turn Your Android Tablet into a Pro Windows Drawing Tablet
 
-PenSync is an open-source tool that transforms any Android tablet with an active stylus (like the Moto Pad 60 Pro, Samsung Galaxy Tab S-series, etc.) into a professional digital art graphics tablet for Windows PC. It acts as an input-only drawing surface, similar to a Wacom or Huion pen tablet (without screen mirroring), offering ultra-low latency, tilt support, 8192 levels of pressure sensitivity, and customizable express keys for creative software like Photoshop, Krita, and Blender.
+![PenSync Poster](PenSync_Poster.jpg)
 
-| Part | Path | What it is |
-|---|---|---|
-| Windows app | `windows/src/PenSync.App` | Elevated WPF control panel and host: pairing, USB/Wi-Fi, pen settings, mapping, express keys, driver status, tray icon |
-| Core library | `windows/src/PenSync.Core` | Protocol v2, crypto, host runtime, pen pipeline, HID report encoder (UI-free, fully unit-tested) |
-| Pen driver | `windows/driver/penvhf` | KMDF + VHF virtual HID pen (pressure 8192 levels, X/Y tilt, eraser, barrel) |
-| Android app | `android/tablet` | Pairing, USB/Wi-Fi connection, low-latency stylus capture, express-key panel |
-| Diagnostics | `windows/src/PenSync.HostCli`, `android/diagnostic` | Headless test host; Phase-0 capability probe |
+PenSync transforms your Android tablet with an active stylus (Moto Pad 60 Pro, Samsung Galaxy Tab S-series, etc.) into a high-precision, ultra-low-latency Windows drawing tablet — **completely free, driverless, and secure**.
 
-## Quick start
+**Creator & Architect:** Ankit Raj  
+**Contact & Support:** ar443203@gmail.com  
 
-1. **PC** (administrator PowerShell, from the repo root):
-   ```powershell
-   dotnet publish windows\src\PenSync.App -c Release -o windows\dist\PenSync
-   powershell -ExecutionPolicy Bypass -File windows\setup.ps1 -Launch
-   ```
-   This installs the app and the driver. The first run enables test mode: reboot and run it again. See [docs/driver-install.md](docs/driver-install.md).
-2. **Tablet:** install `android/tablet/app/build/outputs/apk/debug/app-debug.apk` and enable USB debugging.
-3. **Pair:** connect the USB cable, click **Pair new tablet** in PenSync on the PC, then tap **Pair with this PC** on the tablet. Accept only if both screens show the same 6-digit code.
-4. Draw. PenSync reconnects automatically next time; tap **Connect**.
+---
 
-### USB vs Wi-Fi
+## ✨ What's New & Improved
 
-- **USB** (via `adb reverse`) gives the lowest and most stable latency.
-  - USB 2 versus USB 3 makes no difference: a pen produces about 30 KB/s.
-  - Use any good data cable.
-- **Wi-Fi:** enable it on the PC's Connection page. It is restricted to Private networks and the local subnet.
-  - Pen data uses encrypted UDP with redundancy, so a lost packet does not stall a stroke.
-  - Expect a few extra milliseconds and occasional jitter.
+- **Light Glass UI & Responsive Dashboard:** Fully redesigned Windows control panel with a clean porcelain & sky-blue Light Glass theme, 280 px navigation sidebar, creator & connection status cards, and a responsive two-column dashboard featuring a large live-pen tracking canvas and pressure bar.
+- **Refined Android & Radial Menu Experience:** Matching Light Glass palette across the tablet app (`MainActivity` & `TabletActivity`), refreshed `RadialMenuWindow` with high-contrast hover states, and smoother touch/stylus controls.
+- **Hardware Palm Rejection + Simultaneous Touch:** Automatically rejects resting single-finger palm contact while your stylus is active or hovering, while still letting you use multi-finger gestures to pan and zoom without interrupting your brush stroke.
+- **True Driverless Mode (Zero Reboot):** Runs natively in user-space via Windows Synthetic Pointer Injection (`PT_PEN`), eliminating kernel driver headaches, test-signing watermarks, and multi-monitor scaling issues.
+- **Context-Aware App Profiles & Dynamic Pie Menu:** Automatically detects the active Windows app under your cursor (Photoshop, Lightroom, Lightroom Classic, Krita, Blender, Clip Studio Paint, Corel Painter, ZBrush, Illustrator, and more) and updates your tablet's Express Keys and Radial Dial shortcuts in real time.
+- **Pure Trackpad Mode & Left/Right-Hand Toggle:** Deselect mouse buttons on the tablet to use it as a responsive multi-touch trackpad, or flip the Express Key sidebar between left- and right-handed layouts on the fly.
+- **Reliable USB Auto-Connect & Pairing:** Improved ADB tunnel handling and local storage permissions so plugging in over USB automatically launches the tablet app and reconnects seamlessly.
 
-### Security
+---
 
-- Every connection, USB included, is mutually authenticated (ECDSA P-256) and encrypted (AES-256-GCM).
-- Only paired tablets connect.
-- Pairing requires the PC user to open a 2-minute window and both users to confirm a matching code.
-- Express keys send only a key number; the PC decides what each key does.
+## 🚀 Upcoming Features (Coming Soon!)
 
-Details: [ADR-003](docs/architecture/adr-003-protocol-v2-secure-transports.md) and [ADR-004](docs/architecture/adr-004-windows-app-privilege-model.md).
+We are actively building the next major evolution of PenSync — **PenSync Display**:
 
-## Documentation
+- **Zero-Latency Screen Mirroring:** Stream your Windows desktop straight to your tablet over USB at high refresh rates with imperceptible lag.
+- **1:1 Display Accuracy:** Pixel-accurate nib-to-cursor alignment with distortion-free aspect fitting so every stroke lands exactly where your pen touches the glass.
+- **Pro Editing Integration:** Built specifically for photo retouching and digital art workflows (Lightroom masking, Photoshop brushes, live tool cursor sync, and simultaneous multi-touch canvas navigation).
 
-- [docs/HANDOFF.md](docs/HANDOFF.md): build, test, architecture, status and known limits (start here)
-- [docs/protocol-v2.md](docs/protocol-v2.md): normative wire protocol
-- [docs/driver-install.md](docs/driver-install.md): driver signing and installation
-- `docs/architecture/`: ADR-001 to ADR-005
-- `docs/research/`: Phase-0 hardware findings
+*Stay tuned — PenSync Display is coming soon!*
+
+---
+
+## 🔐 Core Architecture & Security
+
+- **8192-Level Pressure, Tilt & Eraser:** Unbuffered Android stylus dispatch captures full pressure curves, X/Y tilt, barrel button, and eraser state.
+- **Encrypted & Mutually Authenticated (Protocol v2):** Every USB and Wi-Fi session uses ECDSA P-256 identity keys, a 6-digit SAS pairing confirmation on both screens, and AES-256-GCM encrypted packets.
+- **Hybrid USB + Wi-Fi Transport:** Rock-solid `adb reverse` over USB, or Private-subnet encrypted UDP with packet redundancy for wireless drawing.
+
+---
+
+## 📦 How to Install & Connect
+
+### 1. Windows Installation
+1. Download and run **`PenSync_Setup.exe`** from this repository.
+2. Follow the setup wizard to install PenSync.
+3. PenSync registers a background startup task so it launches cleanly in your system tray when you sign in.
+
+### 2. Tablet Installation
+1. Install **`PenSync.apk`** on your Android tablet.
+2. Enable **USB Debugging** in Android Developer Options if you plan to connect over USB.
+
+### 3. Connect via USB (Recommended for Lowest Latency)
+1. Plug your tablet into your PC with a quality USB data cable.
+2. Open PenSync on your PC and click **Pair this tablet** (first-time setup), then tap **Approve** if the 6-digit codes match on both screens.
+3. Next time you plug in, PenSync automatically opens on your tablet and connects!
+
+### 4. Connect via Wi-Fi (Wireless Mode)
+1. Ensure your PC and Android tablet are on the **same Wi-Fi network** (Private network profile).
+2. Enable **Wi-Fi mode** on the Connection tab in the PenSync Windows app.
+3. Select your PC on the tablet and tap **Connect** (or **Pair** on first use).
+
+---
+
+*Feedback is always welcome — reach out at **ar443203@gmail.com**.*
+
+###### Keywords
+*Android tablet as Windows drawing tablet, free Wacom alternative, Huion alternative, driverless Windows Ink tablet, stylus pressure tilt, Photoshop Lightroom Krita Blender companion, radial menu, palm rejection, upcoming zero-latency pen display.*
